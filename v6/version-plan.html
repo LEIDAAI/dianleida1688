@@ -77,6 +77,7 @@
     <div class="pat-row">
       <input id="patInput" type="password" placeholder="GitHub PAT (repo 权限)">
       <button class="btn primary" id="commitBtn">提交到 Git</button>
+      <span id="commitStatus" style="font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
     </div>
   </div>
   
@@ -109,8 +110,8 @@
 </div>
 
 <script>
-const REPO_OWNER='kingf668877-creator', REPO_NAME='dianleida1688', BRANCH='master', FILE_PATH='v6/version-plan.json';
-const CDN_BASE='https://kingf668877-creator.github.io/dianleida1688';
+const REPO_OWNER='LEIDAAI', REPO_NAME='dianleida1688', BRANCH='master', FILE_PATH='v6/version-plan.json';
+const CDN_BASE='https://leidaai.github.io/dianleida1688';
 const DRAFT_KEY='dianleida_version_plan_draft_v3';
 const PAT_KEY='dianleida_version_plan_pat_v3';
 const OWNERS=['郑桂锋','卢佳兴'];
@@ -126,7 +127,8 @@ let remoteSha = null;
 
 function escapeAttr(s){return String(s??'').replace(/"/g,'&quot;');}
 function escapeText(s){return String(s??'').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function setStatus(t,k){const el=document.getElementById('status'); el.textContent=t; el.className=k||'';}
+function setStatus(t,k){const el=document.getElementById('status'); el.textContent=t; el.className=k||'';
+  const cs=document.getElementById('commitStatus'); if(cs){ cs.textContent=t; cs.style.color=(k==='err')?'#c0364f':(k==='ok')?'#16a36a':'#86909c'; }}
 
 function selectHTML(field, list, cur, withEmpty){
   const opts = (withEmpty?'<option value=""></option>':'') + list.map(v=>`<option value="${v}" ${v===cur?'selected':''}>${v}</option>`).join('');
@@ -260,7 +262,7 @@ function syncBizActive(){
 }
 
 async function commitToGit(){
-  const pat=getPat(); if(!pat){ setStatus('请先在上方填入 GitHub PAT','err'); return; }
+  const pat=getPat(); if(!pat){ setStatus('请先在左侧输入框填入 GitHub PAT（repo 权限）再提交','err'); document.getElementById('patInput').focus(); return; }
   savePat(); setStatus('正在获取最新文件 SHA…');
   try{
     const g=await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}?ref=${BRANCH}`,{headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+pat}});
